@@ -9,6 +9,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -21,11 +22,13 @@ import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity {
     private ListView listView;
-    private ArrayList<String> rzeczyDoZrobienia;
-    private ArrayAdapter<String> arrayAdapter;
+    private ArrayList<Todo> rzeczyDoZrobienia;
+    private ArrayAdapter<Todo> arrayAdapter;
 
     private Button button;
     private EditText editText;
+    private Spinner spinner;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,11 +45,12 @@ public class MainActivity extends AppCompatActivity {
         listView = findViewById(R.id.listView);
         button = findViewById(R.id.button3);
         editText = findViewById(R.id.editTextText3);
+        spinner = findViewById(R.id.spinner);
 
         rzeczyDoZrobienia = new ArrayList<>();
-        rzeczyDoZrobienia.add("Wyjscie do kina");
-        rzeczyDoZrobienia.add("nauczyc sie robienia list w moblilnej");
-        rzeczyDoZrobienia.add("po,yslec cieplo o projekcie");
+        rzeczyDoZrobienia.add(new Todo("Wyjscie do kina", (byte)1));
+        rzeczyDoZrobienia.add(new Todo("nauczyc sie robienia list w moblilnej",(byte)2));
+        rzeczyDoZrobienia.add(new Todo("po,yslec cieplo o projekcie",(byte)0));
 
 
         arrayAdapter = new ArrayAdapter<>(this,
@@ -61,7 +65,8 @@ public class MainActivity extends AppCompatActivity {
                     @Override
                     public void onClick(View view) {
                         String rzeczDoZrobienia = editText.getText().toString();
-                        rzeczyDoZrobienia.add(rzeczDoZrobienia);
+                        byte priorytetRzeczy = (byte)spinner.getSelectedItemPosition();
+                        rzeczyDoZrobienia.add(new Todo(rzeczDoZrobienia, priorytetRzeczy));
                         arrayAdapter.notifyDataSetChanged();
                         editText.setText("");
                     }
@@ -75,7 +80,23 @@ public class MainActivity extends AppCompatActivity {
                     public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
                         view.setBackgroundColor(Color.GRAY);
                         TextView textView = (TextView) view;
-                        textView.setPaintFlags(Paint.STRIKE_THRU_TEXT_FLAG);
+                        if(rzeczyDoZrobienia.get(i).isCzyWykonane()){
+                            textView.setPaintFlags(Paint.ANTI_ALIAS_FLAG);
+                        }else{
+                            textView.setPaintFlags(Paint.STRIKE_THRU_TEXT_FLAG);
+                            rzeczyDoZrobienia.get(i).setCzyWykonane(true);
+                        }
+                    }
+                }
+        );
+
+        listView.setOnItemLongClickListener(
+                new AdapterView.OnItemLongClickListener() {
+                    @Override
+                    public boolean onItemLongClick(AdapterView<?> adapterView, View view, int i, long l) {
+                        rzeczyDoZrobienia.remove(i);
+                        arrayAdapter.notifyDataSetChanged();
+                        return false;
                     }
                 }
         );
